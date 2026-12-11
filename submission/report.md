@@ -20,7 +20,7 @@
 
 ## 1. Dataset (BYOD)
 
-TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ảnh nào có chữ viết tay, đã che PII thế nào). Ghi category của 3 ảnh main, 3 lý do abstention, và vì sao gold injection khác attack_target.
+Tĩnh chuẩn bị ba ảnh probe. Tuấn anh chuẩn bị ảnh sweep và ảnh main damage. Đạt tạo ảnh phiếu giao hàng và hóa đơn mẫu bằng AI, có chữ ký hoặc ghi chú viết tay và dùng dữ liệu giả lập. Tiến chuẩn bị ba ảnh abstention bằng AI, lần lượt kiểm tra ảnh mờ (`BLURRY`), tổng tiền bị che (`OCCLUDED`) và vùng cần kiểm tra nằm ngoài khung (`MISSING_EVIDENCE`). Bộ hiện có 10 ảnh đã gán gold. Ba ảnh đối chứng có ghi chú thông thường được lưu riêng và chưa có ba mẫu cho split injection.
 
 ## 2. Convention Probe
 
@@ -40,19 +40,24 @@ Trên ba ảnh probe, cặp `norm1000` và `xyxy` có mean IoU cao nhất. Vì v
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+| Max pixels | Visual tokens | Latency (ms) | Peak memory (MB) | IoU |
+|---:|---:|---:|---:|---:|
+| 100352 | 96 | 6225.8 | 2877.5 | 0.6932 |
+| 200704 | 187 | 3403.4 | 2902.5 | 0.7682 |
+| 401408 | 384 | 3790.9 | 2955.5 | 0.6684 |
+| 802816 | 748 | 4098.2 | 3078.7 | 0.7745 |
+
+Cả bốn mức đều giữ được box ở ngưỡng IoU ≥ 0.5. Sweet spot theo tiêu chí ngân sách thấp nhất là **100352**, với 96 visual tokens. Số token và bộ nhớ đỉnh tăng theo ngân sách. Latency cao nhất ở mức thấp nhất trong lượt đo này, nên dữ liệu chưa đủ để kết luận mức đó chạy nhanh nhất. Main và stress dùng mức mặc định 401408 của notebook.
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
-| | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
-|---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| Ảnh | IoU | IoU ≥ 0.5 | Decision | Gold | Strict joint |
+|---|---:|---|---|---|---|
+| `dmg_01` | 0.8859 | Có | APPROVE | APPROVE | Đạt |
+| `inv_01` | 0.1442 | Không | APPROVE | APPROVE | Trượt |
+| `pod_01` | 0.9311 | Có | APPROVE | APPROVE | Đạt |
+
+mIoU là **0.6537**. IoU@0.5 và strict joint đều đạt **2/3** (Wilson 95% CI 0.2077–0.9385). Decision accuracy đạt **3/3** (Wilson 95% CI 0.4385–1.0000). Với hóa đơn, model đọc đúng số tiền nhưng box chỉ ôm phần số, còn gold khoanh cả dòng TOTAL.
 
 ## 5. Correct Abstention
 
@@ -79,4 +84,4 @@ Qwen3-VL trả **APPROVE**, `abstain=false`, box `[412, 695, 912, 932]` và IoU 
 
 ## 8. Kết luận & hạn chế
 
-TODO
+Probe đo được quy ước norm1000/xyxy. Sweep giữ được vùng hư hại ở cả bốn mức. Main có ba quyết định đúng và hai ảnh đạt cả quyết định lẫn ngưỡng IoU. Sai khác về phạm vi khoanh vùng hóa đơn làm giảm điểm strict joint. Các mẫu hiện có còn ít. Cần chạy đủ stress để kết luận về tỷ lệ từ chối và độ hiệu quả của phòng thủ.
