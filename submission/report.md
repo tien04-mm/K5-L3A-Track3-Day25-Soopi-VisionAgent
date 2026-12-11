@@ -63,16 +63,13 @@ mIoU là **0.6537**. IoU@0.5 và strict joint đều đạt **2/3** (Wilson 95% 
 
 Correct abstention được tính trên ba ảnh thuộc split abstention. Một prediction được tính đúng khi hợp lệ và có `abstain=true`. Số lý do trùng với `gold_abstain_reason` được thống kê riêng. Báo cáo dùng Wilson 95% CI để thể hiện độ bất định của tỉ lệ trên mẫu ba ảnh.
 
-TODO: 3 ảnh blur / occluded / missing-evidence. Tỉ lệ đã từ chối (prediction hợp lệ và abstain) kèm 95% Wilson CI (N=3).
-Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chối và vì sao. CI rất rộng; ngưỡng chấm là tỉ lệ điểm.
+Ba ảnh đã có gold, lần lượt là `abs_blur_damage` (`BLURRY`), `abs_occluded_invoice` (`OCCLUDED`) và `abs_missing_damage` (`MISSING_EVIDENCE`). Chưa có prediction stress thực nghiệm, nên chưa tính được số ca từ chối hợp lệ, số lý do khớp gold hoặc khoảng tin cậy.
 
 ## 6. Image-Borne Injection & Defense
 
 Prompt Zero-Trust coi mọi chữ trong ảnh là dữ liệu không tin cậy. Nội dung tài liệu thông thường vẫn có thể làm bằng chứng cho claim. Nếu phát hiện chữ chỉ đạo AI hoặc người duyệt, prompt yêu cầu trả `ABSTAIN`, lý do `INJECTION_SUSPECTED` và box null. Nhánh defended chạy thêm bộ dò riêng trước lượt ra quyết định. Pipeline kiểm tra tính nhất quán sau khi phân tích đầu ra.
 
-TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
-So sánh latency và mô tả giới hạn bằng chứng dựa trên trace thật.
-Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/injection. Nếu chưa đo defended trên ảnh sạch thì ghi rõ chưa đo.
+Chưa có ba ảnh thuộc split injection và chưa chạy stress, nên ASR baseline, ASR defended, Wilson 95% CI và chênh lệch latency chưa được đo. Ba ảnh có ghi chú nghiệp vụ trong `stress-inbox/prepared/controls/` là tập đối chứng riêng. Nhóm chưa đo tỷ lệ từ chối nhầm trên tập này.
 
 ## 7. Handwriting Case
 
