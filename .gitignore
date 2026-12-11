@@ -10,4 +10,5 @@ outputs/
 gradebook/
 .env
 .env.ps1
+.env.cmd
 *.zip

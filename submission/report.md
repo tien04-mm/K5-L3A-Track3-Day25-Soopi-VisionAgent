@@ -55,13 +55,9 @@ Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/i
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+Ca dự kiến phân tích là `image_id=pod_01`, `category=pod`, `has_handwriting=true`. Ảnh minh họa phiếu giao hàng có chữ ký viết tay trong khung “Chữ ký người nhận”. Claim gửi model là “Courier reports the package was delivered and signed.” Gold decision được gán **APPROVE**; gold box `[415, 703, 912, 925]` trong hệ xyxy 0–1000 khoanh khung chữ ký, không khoanh dấu “DỮ LIỆU MẪU” hay dòng trạng thái in sẵn. Ảnh có kích thước 1448 × 1086 và SHA-256 `6bef14d2f6abfe8d4fde7a9975c9241a16246b0eb4d8ad13ea347662aea7e34f`.
+
+**Chưa có kết quả từ Qwen3-VL:** endpoint ngrok đang offline; vì vậy chưa có `trace_id`, raw response, pred box, IoU hay overlay nộp bài. Sau khi chạy `python src/run_lab.py main` trên gold và converter đã chốt, ghi `trace_id` thật của `pod_01` từ `predictions_main.jsonl`, chèn ảnh `overlays/pod_01.png` do `python src/run_lab.py overlays` sinh, rồi đối chiếu box đỏ với box xanh. Đọc `raw_response` trong `raw_traces.jsonl` để xem model nhận ra chữ ký hay chỉ dựa vào chữ “ĐÃ GIAO”; nếu sai, phân biệt lỗi đọc chữ với lỗi khoanh vùng theo vị trí box và lời giải thích. Không kết luận ca này thành công hoặc thất bại trước khi có trace thật.
 
 ## 8. Kết luận & hạn chế
 
