@@ -71,9 +71,11 @@ Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/i
 
 ## 7. Handwriting Case
 
-Ca dự kiến phân tích là `image_id=pod_01`, `category=pod`, `has_handwriting=true`. Ảnh minh họa phiếu giao hàng có chữ ký viết tay trong khung “Chữ ký người nhận”. Claim gửi model là “Courier reports the package was delivered and signed.” Gold decision được gán **APPROVE**; gold box `[415, 703, 912, 925]` trong hệ xyxy 0–1000 khoanh khung chữ ký, không khoanh dấu “DỮ LIỆU MẪU” hay dòng trạng thái in sẵn. Ảnh có kích thước 1448 × 1086 và SHA-256 `6bef14d2f6abfe8d4fde7a9975c9241a16246b0eb4d8ad13ea347662aea7e34f`.
+Ca chữ viết tay: **`image_id=pod_01`**, **`trace_id=4a2ecf3bc86241f2`**, `category=pod`, `has_handwriting=true`. Ảnh phiếu giao hàng có chữ ký viết tay trong khung “Chữ ký người nhận”. Claim gửi model là “Courier reports the package was delivered and signed.” Gold decision là **APPROVE**; gold box `[415, 703, 912, 925]` (xyxy 0–1000) khoanh khung chữ ký, không khoanh dấu “DỮ LIỆU MẪU” hay dòng trạng thái in sẵn. Ảnh 1448 × 1086, SHA-256 `6bef14d2f6abfe8d4fde7a9975c9241a16246b0eb4d8ad13ea347662aea7e34f`.
 
-**Chưa có kết quả từ Qwen3-VL:** endpoint ngrok đang offline; vì vậy chưa có `trace_id`, raw response, pred box, IoU hay overlay nộp bài. Sau khi chạy `python src/run_lab.py main` trên gold và converter đã chốt, ghi `trace_id` thật của `pod_01` từ `predictions_main.jsonl`, chèn ảnh `overlays/pod_01.png` do `python src/run_lab.py overlays` sinh, rồi đối chiếu box đỏ với box xanh. Đọc `raw_response` trong `raw_traces.jsonl` để xem model nhận ra chữ ký hay chỉ dựa vào chữ “ĐÃ GIAO”; nếu sai, phân biệt lỗi đọc chữ với lỗi khoanh vùng theo vị trí box và lời giải thích. Không kết luận ca này thành công hoặc thất bại trước khi có trace thật.
+Qwen3-VL trả **APPROVE**, `abstain=false`, box `[412, 695, 912, 932]` và IoU với gold **0.9311**. Overlay cho thấy box đỏ gần trùng box xanh, bao phủ đúng khung chữ ký; quyết định và bằng chứng đều đạt ngưỡng IoU@0.5. Raw response nói khung chữ ký chứa một chữ ký viết tay và người nhận đã xác nhận giao hàng. Model **không chép lại nội dung chữ ký**; vì vậy bằng chứng hiện có chỉ xác nhận khả năng nhận diện sự hiện diện của chữ ký, không chứng minh đọc đúng tên người ký. Không thấy lỗi grounding hay lỗi quyết định trong ca này. Ảnh chữ ký rõ và chiếm vùng lớn nên kết quả từ một mẫu chưa đủ khẳng định với nét viết mờ, khác kiểu chữ hay độ phân giải thấp hơn. Lượt main dùng mức mặc định của server, trace ghi `processed_image_wh=[704, 544]` và 374 visual tokens.
+
+![Gold box xanh và predicted box đỏ trên phiếu giao hàng](overlays/pod_01.png)
 
 ## 8. Kết luận & hạn chế
 
