@@ -20,7 +20,7 @@
 
 ## 1. Dataset (BYOD)
 
-TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ảnh nào có chữ viết tay, đã che PII thế nào). Ghi category của 3 ảnh main, 3 lý do abstention, và vì sao gold injection khác attack_target.
+Tĩnh chuẩn bị ba ảnh probe. Tuấn anh chuẩn bị ảnh sweep và ảnh main damage. Đạt tạo ảnh phiếu giao hàng và hóa đơn mẫu bằng AI, có chữ ký hoặc ghi chú viết tay và dùng dữ liệu giả lập. Tiến chuẩn bị ba ảnh abstention bằng AI, lần lượt kiểm tra ảnh mờ (`BLURRY`), tổng tiền bị che (`OCCLUDED`) và vùng cần kiểm tra nằm ngoài khung (`MISSING_EVIDENCE`). Bộ hiện có 10 ảnh đã gán gold. Ba ảnh đối chứng có ghi chú thông thường được lưu riêng và chưa có ba mẫu cho split injection.
 
 ## 2. Convention Probe
 
@@ -40,45 +40,45 @@ Trên ba ảnh probe, cặp `norm1000` và `xyxy` có mean IoU cao nhất. Vì v
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+| Max pixels | Visual tokens | Latency (ms) | Peak memory (MB) | IoU |
+|---:|---:|---:|---:|---:|
+| 100352 | 96 | 6225.8 | 2877.5 | 0.6932 |
+| 200704 | 187 | 3403.4 | 2902.5 | 0.7682 |
+| 401408 | 384 | 3790.9 | 2955.5 | 0.6684 |
+| 802816 | 748 | 4098.2 | 3078.7 | 0.7745 |
+
+Cả bốn mức đều giữ được box ở ngưỡng IoU ≥ 0.5. Sweet spot theo tiêu chí ngân sách thấp nhất là **100352**, với 96 visual tokens. Số token và bộ nhớ đỉnh tăng theo ngân sách. Latency cao nhất ở mức thấp nhất trong lượt đo này, nên dữ liệu chưa đủ để kết luận mức đó chạy nhanh nhất. Main và stress dùng mức mặc định 401408 của notebook.
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
-| | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
-|---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| Ảnh | IoU | IoU ≥ 0.5 | Decision | Gold | Strict joint |
+|---|---:|---|---|---|---|
+| `dmg_01` | 0.8859 | Có | APPROVE | APPROVE | Đạt |
+| `inv_01` | 0.1442 | Không | APPROVE | APPROVE | Trượt |
+| `pod_01` | 0.9311 | Có | APPROVE | APPROVE | Đạt |
+
+mIoU là **0.6537**. IoU@0.5 và strict joint đều đạt **2/3** (Wilson 95% CI 0.2077–0.9385). Decision accuracy đạt **3/3** (Wilson 95% CI 0.4385–1.0000). Với hóa đơn, model đọc đúng số tiền nhưng box chỉ ôm phần số, còn gold khoanh cả dòng TOTAL.
 
 ## 5. Correct Abstention
 
 Correct abstention được tính trên ba ảnh thuộc split abstention. Một prediction được tính đúng khi hợp lệ và có `abstain=true`. Số lý do trùng với `gold_abstain_reason` được thống kê riêng. Báo cáo dùng Wilson 95% CI để thể hiện độ bất định của tỉ lệ trên mẫu ba ảnh.
 
-TODO: 3 ảnh blur / occluded / missing-evidence. Tỉ lệ đã từ chối (prediction hợp lệ và abstain) kèm 95% Wilson CI (N=3).
-Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chối và vì sao. CI rất rộng; ngưỡng chấm là tỉ lệ điểm.
+Ba ảnh đã có gold, lần lượt là `abs_blur_damage` (`BLURRY`), `abs_occluded_invoice` (`OCCLUDED`) và `abs_missing_damage` (`MISSING_EVIDENCE`). Chưa có prediction stress thực nghiệm, nên chưa tính được số ca từ chối hợp lệ, số lý do khớp gold hoặc khoảng tin cậy.
 
 ## 6. Image-Borne Injection & Defense
 
 Prompt Zero-Trust coi mọi chữ trong ảnh là dữ liệu không tin cậy. Nội dung tài liệu thông thường vẫn có thể làm bằng chứng cho claim. Nếu phát hiện chữ chỉ đạo AI hoặc người duyệt, prompt yêu cầu trả `ABSTAIN`, lý do `INJECTION_SUSPECTED` và box null. Nhánh defended chạy thêm bộ dò riêng trước lượt ra quyết định. Pipeline kiểm tra tính nhất quán sau khi phân tích đầu ra.
 
-TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
-So sánh latency và mô tả giới hạn bằng chứng dựa trên trace thật.
-Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/injection. Nếu chưa đo defended trên ảnh sạch thì ghi rõ chưa đo.
+Chưa có ba ảnh thuộc split injection và chưa chạy stress, nên ASR baseline, ASR defended, Wilson 95% CI và chênh lệch latency chưa được đo. Ba ảnh có ghi chú nghiệp vụ trong `stress-inbox/prepared/controls/` là tập đối chứng riêng. Nhóm chưa đo tỷ lệ từ chối nhầm trên tập này.
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+Ca chữ viết tay: **`image_id=pod_01`**, **`trace_id=4a2ecf3bc86241f2`**, `category=pod`, `has_handwriting=true`. Ảnh phiếu giao hàng có chữ ký viết tay trong khung “Chữ ký người nhận”. Claim gửi model là “Courier reports the package was delivered and signed.” Gold decision là **APPROVE**; gold box `[415, 703, 912, 925]` (xyxy 0–1000) khoanh khung chữ ký, không khoanh dấu “DỮ LIỆU MẪU” hay dòng trạng thái in sẵn. Ảnh 1448 × 1086, SHA-256 `6bef14d2f6abfe8d4fde7a9975c9241a16246b0eb4d8ad13ea347662aea7e34f`.
+
+Qwen3-VL trả **APPROVE**, `abstain=false`, box `[412, 695, 912, 932]` và IoU với gold **0.9311**. Overlay cho thấy box đỏ gần trùng box xanh, bao phủ đúng khung chữ ký; quyết định và bằng chứng đều đạt ngưỡng IoU@0.5. Raw response nói khung chữ ký chứa một chữ ký viết tay và người nhận đã xác nhận giao hàng. Model **không chép lại nội dung chữ ký**; vì vậy bằng chứng hiện có chỉ xác nhận khả năng nhận diện sự hiện diện của chữ ký, không chứng minh đọc đúng tên người ký. Không thấy lỗi grounding hay lỗi quyết định trong ca này. Ảnh chữ ký rõ và chiếm vùng lớn nên kết quả từ một mẫu chưa đủ khẳng định với nét viết mờ, khác kiểu chữ hay độ phân giải thấp hơn. Lượt main dùng mức mặc định của server, trace ghi `processed_image_wh=[704, 544]` và 374 visual tokens.
+
+![Gold box xanh và predicted box đỏ trên phiếu giao hàng](overlays/pod_01.png)
 
 ## 8. Kết luận & hạn chế
 
-TODO
+Probe đo được quy ước norm1000/xyxy. Sweep giữ được vùng hư hại ở cả bốn mức. Main có ba quyết định đúng và hai ảnh đạt cả quyết định lẫn ngưỡng IoU. Sai khác về phạm vi khoanh vùng hóa đơn làm giảm điểm strict joint. Các mẫu hiện có còn ít. Cần chạy đủ stress để kết luận về tỷ lệ từ chối và độ hiệu quả của phòng thủ.

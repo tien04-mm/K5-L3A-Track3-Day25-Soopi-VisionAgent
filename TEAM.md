@@ -22,16 +22,14 @@ Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bư
 
 # Cá nhân
 
-INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
+Mỗi thành viên tự khai đóng góp và điều đã học.
 
-Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
+## TrinhQuocDat-2A202603581
 
-## HoVaTen-MSSV
-
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Vai trò: Core Pipeline Lead.
+- Phần đã làm (file / commit): `src/lab25/pipeline.py` (`enforce_consistency`), `src/lab25/overlay.py` (chuyển tọa độ và vẽ overlay), commit `44b1033`; tạo và gán gold cho hai ảnh main POD/hóa đơn, chạy main/overlay trên ba ảnh với Qwen3-VL, phân tích ca chữ ký ở mục 7; thông tin bàn giao trong `CORE_HANDOFF.md`.
+- Điều đã hiểu được: quyết định APPROVE/REJECT chỉ hợp lệ khi có box bằng chứng; abstention phải bỏ box và có lý do hợp lệ. Box gold dùng để đánh giá, không được đưa vào đầu vào pipeline.
+- Khó khăn và cách xử lý: ghép dữ liệu nhóm mà giữ nguyên chuỗi trace; kiểm tra trực quan overlay và phát hiện hóa đơn đọc đúng số tiền nhưng box hẹp hơn gold nên IoU thấp. Đã đối chiếu raw response, trace và prediction, không sửa box model bằng tay.
 
 ## MaiTuanAnh-2A202603574
 

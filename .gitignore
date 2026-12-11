@@ -9,4 +9,6 @@ submission_grade/
 outputs/
 gradebook/
 .env
+.env.ps1
+.env.cmd
 *.zip
