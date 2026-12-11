@@ -41,3 +41,17 @@ Mỗi thành viên tự khai đóng góp và điều đã học.
   - Chạy `python src/run_lab.py sweep` ở 4 mức `max_pixels` (100352, 200704, 401408, 802816), xuất `submission/token_sweep.csv` và ghi trace vào `submission/raw_traces.jsonl` (commit `aee7b0e`), xác định sweet spot `100352`.
 - Điều đã hiểu được: Hiểu mối quan hệ giữa `max_pixels`, số `visual_tokens` thực tế từ `image_grid_thw`, `peak_memory_mb` trên GPU T4 và IoU khoanh vùng; hiểu cách chọn sweet spot để cân bằng chi phí token/VRAM và độ chính xác.
 - Khó khăn và cách xử lý: Tunnel ngrok trên Colab bị ngắt giữa chừng khiến `sweep` gặp lỗi kết nối/404 và khi khởi động lại Cell 3 thì `VLM_API_KEY` đổi sang key mới (gây lỗi `401`). Đã kiểm tra lại `/v1` bằng `ping`, cập nhật `VLM_API_KEY` mới cho nhóm và chạy lại `sweep` thành công mà không làm hỏng chuỗi hash của `raw_traces.jsonl`.
+
+## NguyenCongTinh-2A202603373
+
+- Vai trò: Data & Probe Lead.
+- Phần đã làm (file / commit): `src/lab25/geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`) và `src/lab25/probe.py` (`convert_with`, `infer_convention`) ở commit `fc6ebc8`; chạy probe thật, chốt `submission/converter.py` theo `norm1000`/`xyxy` và ghi `convention_probe.json` (commit `243307d`); gán gold cho abstention, `dmg_01`, `sweep_damage` (commit `aa35769`).
+- Điều đã hiểu được: phải đo quy ước box trên endpoint thật thay vì đoán; IoU và Wilson CI là công cụ đánh giá mẫu nhỏ; gold phải khớp SHA ảnh đã chuẩn hóa.
+- Khó khăn và cách xử lý: đồng bộ gold từ nhiều người chuẩn bị ảnh; ưu tiên ghi gold theo ảnh đã `prepare_images.py` để SHA không đổi sau khi gán nhãn.
+
+## NguyenHuuTien-2A202603598
+
+- Vai trò: Stress Test & QA Lead / trưởng nhóm.
+- Phần đã làm (file / commit): khai báo nhóm trong `TEAM.md` và `submission/group_info.json`; viết `DEFENDED_SYSTEM_PROMPT` Zero-Trust trong `src/lab25/prompts.py`; chuẩn bị abstention/injection; hoàn thiện 3 ảnh `submission/images/injection/`, gán gold đủ 13 dòng; chạy stress trên Qwen3-VL tạo `predictions_stress.jsonl` (ASR 0/3 baseline & defended; abstention 1/3); cập nhật report mục 5–6–8; hoàn thiện `src/lab25/bonus.py` và chạy bonus endpoint (trừ B2).
+- Điều đã hiểu được: ASR chỉ đo khi `gold_decision` khác `attack_target`; phòng thủ Zero-Trust bắt injection tốt trên mẫu này nhưng không thay abstention khi ảnh mờ; bonus EAD đạt 3/3 còn zoom có thể làm hỏng ca đọc chữ.
+- Khó khăn và cách xử lý: chỉ một máy ghi `raw_traces.jsonl`; endpoint ngrok đổi URL/key khi restart; B2 bỏ vì thiếu CSV red-team chéo nhóm.
